@@ -1,0 +1,180 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidPartId(val) {
+      return val is string && val.size() >= 1 && val.size() <= 48 && val.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidWeaponClass(val) {
+      return val in ['blaster', 'scatter', 'rail', 'twinhose'];
+    }
+
+    function isValidAbilityType(val) {
+      return val in ['paint_bomb', 'emp_pulse', 'aegis_surge'];
+    }
+
+    function isValidGearLevels(gear) {
+      return gear is map
+        && gear.keys().hasAll(['armor', 'engine', 'blades', 'blaster'])
+        && gear.keys().hasOnly(['armor', 'engine', 'blades', 'blaster'])
+        && gear.armor is int && gear.armor >= 0 && gear.armor <= 50
+        && gear.engine is int && gear.engine >= 0 && gear.engine <= 50
+        && gear.blades is int && gear.blades >= 0 && gear.blades <= 50
+        && gear.blaster is int && gear.blaster >= 0 && gear.blaster <= 50;
+    }
+
+    function isValidLoadout(loadout) {
+      return loadout is map
+        && loadout.keys().hasAll(['trail', 'projectile', 'stamp', 'chassis', 'rotor', 'gun', 'splatBurst', 'reticle'])
+        && loadout.keys().hasOnly(['trail', 'projectile', 'stamp', 'chassis', 'rotor', 'gun', 'splatBurst', 'reticle'])
+        && isValidPartId(loadout.trail)
+        && isValidPartId(loadout.projectile)
+        && isValidPartId(loadout.stamp)
+        && isValidPartId(loadout.chassis)
+        && isValidPartId(loadout.rotor)
+        && isValidPartId(loadout.gun)
+        && isValidPartId(loadout.splatBurst)
+        && isValidPartId(loadout.reticle);
+    }
+
+    function isValidPlayerProfile(data) {
+      return data.keys().hasAll([
+          'ownerId', 'callsign', 'coins', 'unlockedIds', 'loadout',
+          'matchesPlayed', 'wins', 'bestPlacement', 'totalElims',
+          'winStreak', 'bestStreak', 'rankPoints', 'unlockedBadges',
+          'equippedBadge', 'weaponClass', 'abilityType',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'callsign', 'coins', 'unlockedIds', 'loadout',
+          'matchesPlayed', 'wins', 'bestPlacement', 'totalElims',
+          'winStreak', 'bestStreak', 'rankPoints', 'unlockedBadges',
+          'equippedBadge', 'weaponClass', 'abilityType', 'bossClears',
+          'totalEx', 'usedFreeGearTokens', 'gearOwned', 'gearEquipped',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.callsign is string && data.callsign.size() >= 1 && data.callsign.size() <= 48
+        && data.coins is int && data.coins >= 0 && data.coins <= 10000000
+        && data.unlockedIds is list && data.unlockedIds.size() >= 1 && data.unlockedIds.size() <= 600
+        && isValidPartId(data.unlockedIds[0])
+        && isValidLoadout(data.loadout)
+        && data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 1000000
+        && data.wins is int && data.wins >= 0 && data.wins <= 1000000
+        && data.bestPlacement is int && data.bestPlacement >= 0 && data.bestPlacement <= 64
+        && data.totalElims is int && data.totalElims >= 0 && data.totalElims <= 10000000
+        && data.winStreak is int && data.winStreak >= 0 && data.winStreak <= 100000
+        && data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 100000
+        && data.rankPoints is int && data.rankPoints >= 0 && data.rankPoints <= 10000000
+        && data.unlockedBadges is list && data.unlockedBadges.size() >= 1 && data.unlockedBadges.size() <= 50
+        && isValidPartId(data.unlockedBadges[0])
+        && (isValidPartId(data.equippedBadge) || data.equippedBadge == '')
+        && isValidWeaponClass(data.weaponClass)
+        && isValidAbilityType(data.abilityType)
+        && (!('bossClears' in data) || (data.bossClears is int && data.bossClears >= 0 && data.bossClears <= 1000000))
+        && (!('totalEx' in data) || (data.totalEx is int && data.totalEx >= 0 && data.totalEx <= 50000000))
+        && (!('usedFreeGearTokens' in data) || (data.usedFreeGearTokens is int && data.usedFreeGearTokens >= 0 && data.usedFreeGearTokens <= 100))
+        && (!('gearOwned' in data) || isValidGearLevels(data.gearOwned))
+        && (!('gearEquipped' in data) || isValidGearLevels(data.gearEquipped))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'ownerId', 'callsign', 'rankPoints', 'wins', 'matchesPlayed',
+          'totalElims', 'bestStreak', 'playerLevel', 'equippedBadge',
+          'bossClears', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'callsign', 'rankPoints', 'wins', 'matchesPlayed',
+          'totalElims', 'bestStreak', 'playerLevel', 'equippedBadge',
+          'bossClears', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.callsign is string && data.callsign.size() >= 1 && data.callsign.size() <= 48
+        && data.rankPoints is int && data.rankPoints >= 0 && data.rankPoints <= 10000000
+        && data.wins is int && data.wins >= 0 && data.wins <= 1000000
+        && data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 1000000
+        && data.totalElims is int && data.totalElims >= 0 && data.totalElims <= 10000000
+        && data.bestStreak is int && data.bestStreak >= 0 && data.bestStreak <= 100000
+        && data.playerLevel is int && data.playerLevel >= 1 && data.playerLevel <= 1000
+        && (isValidPartId(data.equippedBadge) || data.equippedBadge == '')
+        && data.bossClears is int && data.bossClears >= 0 && data.bossClears <= 1000000
+        && data.updatedAt is timestamp;
+    }
+
+    match /players/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidPlayerProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidPlayerProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn()
+        && request.query.limit <= 50
+        && existing().rankPoints >= 0;
+
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'callsign', 'rankPoints', 'wins', 'matchesPlayed',
+          'totalElims', 'bestStreak', 'playerLevel', 'equippedBadge',
+          'bossClears', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+  }
+}

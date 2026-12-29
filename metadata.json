@@ -1,0 +1,6 @@
+{
+  "name": "Splitshot",
+  "description": "A top-down drone paintball arena game where winning teams split in two every round until only one drone remains.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

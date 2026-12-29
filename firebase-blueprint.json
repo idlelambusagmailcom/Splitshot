@@ -1,0 +1,217 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Authenticated Splitshot player progression, Fordite currency, unlocked customization items, equipped loadout, weapon/ability preferences, seasonal rank points, and pilot badges.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player who owns this profile.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "callsign": {
+          "type": "string",
+          "description": "Player display callsign.",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Accumulated Fordite available to spend in the Drone Hangar."
+        },
+        "unlockedIds": {
+          "type": "array",
+          "description": "List of unlocked customization part IDs."
+        },
+        "loadout": {
+          "type": "object",
+          "description": "Equipped drone customization part IDs across all 8 categories."
+        },
+        "matchesPlayed": {
+          "type": "integer",
+          "description": "Total completed matches."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total first-place victories."
+        },
+        "bestPlacement": {
+          "type": "integer",
+          "description": "Best finish rank (0 if no matches played yet)."
+        },
+        "totalElims": {
+          "type": "integer",
+          "description": "Total lifetime splats scored."
+        },
+        "winStreak": {
+          "type": "integer",
+          "description": "Current consecutive victory streak."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Highest consecutive victory streak achieved."
+        },
+        "rankPoints": {
+          "type": "integer",
+          "description": "Seasonal Ranked Points determining pilot tier."
+        },
+        "unlockedBadges": {
+          "type": "array",
+          "description": "List of unlocked Pilot Badge IDs."
+        },
+        "equippedBadge": {
+          "type": "string",
+          "description": "Active Pilot Badge ID displayed on the account bar and multiplayer lobby."
+        },
+        "weaponClass": {
+          "type": "string",
+          "description": "Preferred primary weapon class ID."
+        },
+        "abilityType": {
+          "type": "string",
+          "description": "Preferred secondary tactical ability ID."
+        },
+        "bossClears": {
+          "type": "integer",
+          "description": "Total Hard Boss Challenge encounters cleared."
+        },
+        "totalEx": {
+          "type": "integer",
+          "description": "Total accumulated EX (0 to 50,000,000; scalable EX requirements per level up to Lv. 1000)."
+        },
+        "usedFreeGearTokens": {
+          "type": "integer",
+          "description": "Number of free gear milestone unlocks claimed (1 earned per 10 levels)."
+        },
+        "gearOwned": {
+          "type": "object",
+          "description": "Highest owned upgrade tier (0-50) for armor, engine, blades, and blaster."
+        },
+        "gearEquipped": {
+          "type": "object",
+          "description": "Currently equipped upgrade tier (0-50) for armor, engine, blades, and blaster."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "callsign",
+        "coins",
+        "unlockedIds",
+        "loadout",
+        "matchesPlayed",
+        "wins",
+        "bestPlacement",
+        "totalElims",
+        "winStreak",
+        "bestStreak",
+        "rankPoints",
+        "unlockedBadges",
+        "equippedBadge",
+        "weaponClass",
+        "abilityType",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public, zero-PII pilot standing snapshot for the cross-player match leaderboard.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the pilot who owns this entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "callsign": {
+          "type": "string",
+          "description": "Public display callsign.",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "rankPoints": {
+          "type": "integer",
+          "description": "Seasonal Ranked Points."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total career victories."
+        },
+        "matchesPlayed": {
+          "type": "integer",
+          "description": "Total career matches played."
+        },
+        "totalElims": {
+          "type": "integer",
+          "description": "Total career splats."
+        },
+        "bestStreak": {
+          "type": "integer",
+          "description": "Best consecutive win streak."
+        },
+        "playerLevel": {
+          "type": "integer",
+          "description": "Current Pilot Level (1 to 1000)."
+        },
+        "equippedBadge": {
+          "type": "string",
+          "description": "Equipped Pilot Badge ID.",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bossClears": {
+          "type": "integer",
+          "description": "Total Hard Boss Challenge clears."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last leaderboard sync."
+        }
+      },
+      "required": [
+        "ownerId",
+        "callsign",
+        "rankPoints",
+        "wins",
+        "matchesPlayed",
+        "totalElims",
+        "bestStreak",
+        "playerLevel",
+        "equippedBadge",
+        "bossClears",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerProfile"
+      },
+      "description": "Owner-only player profile storing Fordite, unlocked parts, drone loadout, seasonal rank tier, pilot badges, and career stats."
+    },
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public zero-PII pilot leaderboard entry synced by authenticated verified owners for global rankings."
+    }
+  }
+}
